@@ -410,6 +410,9 @@ struct StrandiOSApp: App {
                 // into Apple Health. Gated inside writeIfEnabled on the opt-in default (OFF) — a
                 // no-op until the user turns on Shortcuts Export.
                 Task { await ShortcutHealthExport.writeIfEnabled(repo: model.repo) }
+                // The Backup & Sync summary file, so a session's manual edits and imports reach it
+                // without waiting for the next strap sync. Opt-in, and limited to once per 15 minutes.
+                Task { await model.writeSummaryFile() }
             }
         }
     }

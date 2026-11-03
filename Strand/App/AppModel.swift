@@ -744,6 +744,17 @@ final class AppModel: ObservableObject {
         // exist. The bridge coalesces a call that lands during an in-flight write-back.
         await healthWriteBack?()
         #endif
+        // The same reasoning for the summary file: this pass is the first with last night scored.
+        await writeSummaryFile()
+    }
+
+    /// Rewrite the Backup & Sync summary file if the user turned it on and it is due (`SummaryFile`).
+    /// Only a failure is logged. It is rare, and without a line nobody can tell why the file stopped
+    /// changing; the other outcomes happen on most syncs and would only add noise.
+    func writeSummaryFile(force: Bool = false) async {
+        if case .failed(let reason) = await SummaryFile.writeIfDue(repo: repo, force: force) {
+            live.append(log: "Summary file: \(reason)")
+        }
     }
 
     private func refreshAfterCompletedBackfill() async {
@@ -784,6 +795,9 @@ final class AppModel: ObservableObject {
         // Set by StrandiOSApp; nil on macOS and in tests, where there is no bridge.
         await healthWriteBack?()
         #endif
+        // A completed offload is the moment new data exists, on both platforms. When the re-score above
+        // was deferred, this file lacks the new scores until the next write at least 15 minutes later.
+        await writeSummaryFile()
     }
 
     /// Fold a fresh reading into the smoothing window and republish a stable bpm.
