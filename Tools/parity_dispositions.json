@@ -444,6 +444,46 @@
       "identity_sha256": "bda417b0276efab03cfcfec11b3330d5ab7c6873ab46a6aec9072007f50a8e52",
       "platform": "swift",
       "rationale": "Used only by the iOS HealthKitBridge workout import, which reads the heart rate Apple Health links to each workout. The Android Health Connect import does not read workout heart rate, so Android has no caller; it only reads zonesJSON, which it already parses."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-file",
+      "identity": "swift\u0000Packages/WhoopStore/Sources/WhoopStore/SummaryExtract.swift",
+      "identity_sha256": "648a061bab95c34c3fbf45d9093f9b9f590e06fc20407df962ce59c86c06d73d",
+      "platform": "swift",
+      "rationale": "Read only by the Apple summary file (Strand/Data/SummaryFile.swift, docs/SUMMARY_FILE.md), an opt-in JSON export beside the Backup & Sync snapshots. Android's folder backup does not write a summary file yet, so it has no caller; a twin belongs with that feature, not with the store alone."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/WhoopStore/Sources/WhoopStore/SummaryExtract.swift::encode/1#1",
+      "identity_sha256": "1229fa765d9de8a1de6a7d9cbf02f47724fb3c278a6e579becb013b5b44433f0",
+      "platform": "swift",
+      "rationale": "Read only by the Apple summary file (Strand/Data/SummaryFile.swift, docs/SUMMARY_FILE.md), an opt-in JSON export beside the Backup & Sync snapshots. Android's folder backup does not write a summary file yet, so it has no caller; a twin belongs with that feature, not with the store alone."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/WhoopStore/Sources/WhoopStore/SummaryExtract.swift::summaryExtract/3#1",
+      "identity_sha256": "366c6f5a04eb8b5068c9faf4cefc98e0b12ebf7a746109595089218c173580bf",
+      "platform": "swift",
+      "rationale": "Read only by the Apple summary file (Strand/Data/SummaryFile.swift, docs/SUMMARY_FILE.md), an opt-in JSON export beside the Backup & Sync snapshots. Android's folder backup does not write a summary file yet, so it has no caller; a twin belongs with that feature, not with the store alone."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/WhoopStore/Sources/WhoopStore/SummaryExtract.swift::table/2#1",
+      "identity_sha256": "62ff33a0c42786fc14163b81618f09e7a288db64cebdcfe5827ecb0ce7677376",
+      "platform": "swift",
+      "rationale": "Read only by the Apple summary file (Strand/Data/SummaryFile.swift, docs/SUMMARY_FILE.md), an opt-in JSON export beside the Backup & Sync snapshots. Android's folder backup does not write a summary file yet, so it has no caller; a twin belongs with that feature, not with the store alone."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-property",
+      "identity": "swift\u0000Packages/WhoopStore/Sources/WhoopStore/SummaryExtract.swift::namedTables@property#1",
+      "identity_sha256": "543315f158042fbe5ac6d8ba5ec32fae5358c2fbf7bfa9aabc5a4021381f1dcd",
+      "platform": "swift",
+      "rationale": "Read only by the Apple summary file (Strand/Data/SummaryFile.swift, docs/SUMMARY_FILE.md), an opt-in JSON export beside the Backup & Sync snapshots. Android's folder backup does not write a summary file yet, so it has no caller; a twin belongs with that feature, not with the store alone."
     }
   ]
 }

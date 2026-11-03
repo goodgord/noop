@@ -295,6 +295,21 @@ enum FolderBackup {
         d.set(data != nil, forKey: "backupPicker.lastBookmarkOk")
     }
 
+    /// Write `data` to the file `name` in the chosen folder, replacing any file already there. Used by
+    /// `SummaryFile`, which keeps its one file beside the backups. False when no folder is chosen or the
+    /// write fails. The name never matches the snapshot scheme, so `prune` never deletes it.
+    static func writeFile(named name: String, data: Data) -> Bool {
+        guard let folder = resolveFolder() else { return false }
+        let scoped = folder.startAccessingSecurityScopedResource()
+        defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
+        do {
+            try data.write(to: folder.appendingPathComponent(name), options: .atomic)
+            return true
+        } catch {
+            return false
+        }
+    }
+
     // MARK: - Backup / prune
 
     /// Write one snapshot into the bookmarked folder, stamp the last-backup time, then prune to keepN.

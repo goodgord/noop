@@ -13,6 +13,9 @@ struct BackupSyncView: View {
     @State private var lastMs = FolderBackup.lastBackupMs
     @State private var keep = FolderBackup.keepCount
     @State private var busy = false
+    @State private var summaryOn = SummaryFile.enabled
+    @State private var summaryWrittenMs = SummaryFile.lastWrittenMs
+    @State private var summaryFailed = false
 
     // Result alert (backup outcome / restore outcome).
     @State private var alertTitle = ""
@@ -34,6 +37,7 @@ struct BackupSyncView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 folderCard
                 autoCard
+                summaryCard
                 restoreCard
             }
         }
@@ -164,6 +168,42 @@ struct BackupSyncView: View {
         }
     }
 
+    /// The opt-in summary file (`SummaryFile`): a small JSON beside the backups for the user's own scripts.
+    private var summaryCard: some View {
+        StrandCard(padding: 20, tint: summaryOn && folderLabel != nil ? StrandPalette.accent : nil) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .center, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Summary file")
+                            .font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                        Text("Keeps a small file, noop-summary.json, in your folder for your own scripts to read. It holds the last 35 days of scores, sleep and workouts, and 8 days of heart rate. NOOP updates it after a sync, at most every 15 minutes. Like the backups, it is not encrypted.")
+                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                    Toggle("Summary file", isOn: $summaryOn)
+                        .labelsHidden().toggleStyle(.switch).tint(StrandPalette.accent)
+                        .disabled(folderLabel == nil)
+                        .onChangeCompat(of: summaryOn) { on in
+                            SummaryFile.enabled = on
+                            summaryFailed = false
+                            if on { writeSummaryNow() }
+                        }
+                }
+                if summaryOn {
+                    if summaryFailed {
+                        Text("Couldn't write the summary file. Check that the folder is still available.")
+                            .font(StrandFont.caption).foregroundStyle(StrandPalette.statusWarning)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Text(summaryWrittenMs > 0 ? "Last updated: \(relativeTime(summaryWrittenMs))" : "Not written yet.")
+                            .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                    }
+                }
+            }
+        }
+    }
+
     private var restoreCard: some View {
         StrandCard(padding: 20) {
             VStack(alignment: .leading, spacing: 10) {
@@ -288,6 +328,15 @@ struct BackupSyncView: View {
     }
 
     // MARK: - Formatting
+
+    /// Write the summary file straight away when it is turned on, so the user sees it work.
+    private func writeSummaryNow() {
+        Task {
+            let outcome = await SummaryFile.writeIfDue(repo: model.repo, force: true)
+            if case .failed = outcome { summaryFailed = true }
+            summaryWrittenMs = SummaryFile.lastWrittenMs
+        }
+    }
 
     private func relativeTime(_ ms: Int) -> String {
         let f = RelativeDateTimeFormatter()
