@@ -35,7 +35,13 @@ struct CoachView: View {
     @State private var customModel: Bool = false
     /// The id typed in the "Custom…" field.
     @State private var customModelDraft: String = ""
+    #if os(iOS)
+    /// Plain state on iOS: the composer there is a UIKit text view (`CoachComposerField`), which
+    /// reports and follows this flag itself.
+    @State private var composerFocused = false
+    #else
     @FocusState private var composerFocused: Bool
+    #endif
 
     /// K2: confirmation gate for the destructive "Clear conversation" toolbar action.
     @State private var showClearConfirm = false
@@ -700,19 +706,12 @@ struct CoachView: View {
     /// distinct docked surface above the canvas rather than two floating controls.
     private var composer: some View {
         HStack(alignment: .bottom, spacing: 10) {
-            TextField("Ask Coach about your data…", text: $draft, axis: .vertical)
-                .textFieldStyle(.plain)
-                .font(StrandFont.body)
-                .foregroundStyle(StrandPalette.textPrimary)
-                .lineLimit(1...5)
-                .focused($composerFocused)
+            composerField
                 .padding(.horizontal, 12)
                 .padding(.vertical, 9)
                 .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .strokeBorder(composerFocused ? StrandPalette.focusRing : StrandPalette.hairline, lineWidth: 1))
-                .onSubmit { send(draft) }
-                .accessibilityLabel("Question")
 
             // K4: on-device voice input (iOS only). macOS compiles this section out entirely.
             #if os(iOS)
@@ -746,6 +745,29 @@ struct CoachView: View {
         .background(NoopPanelSurface(cornerRadius: 16))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
             .strokeBorder(StrandPalette.hairline, lineWidth: 1))
+    }
+
+    /// The text field inside the composer. iOS uses `CoachComposerField`, because SwiftUI's vertical
+    /// `TextField` froze the app there (see that type); macOS keeps the SwiftUI field.
+    @ViewBuilder
+    private var composerField: some View {
+        #if os(iOS)
+        CoachComposerField(placeholder: String(localized: "Ask Coach about your data…"),
+                           accessibilityLabel: String(localized: "Question"),
+                           text: $draft,
+                           isFocused: $composerFocused,
+                           maxLines: 5,
+                           onSubmit: { send(draft) })
+        #else
+        TextField("Ask Coach about your data…", text: $draft, axis: .vertical)
+            .textFieldStyle(.plain)
+            .font(StrandFont.body)
+            .foregroundStyle(StrandPalette.textPrimary)
+            .lineLimit(1...5)
+            .focused($composerFocused)
+            .onSubmit { send(draft) }
+            .accessibilityLabel("Question")
+        #endif
     }
 
     // MARK: - K4: Voice input (iOS only)

@@ -52,6 +52,16 @@ public enum StrandFont {
     /// Body 15 / Regular. Scales with Dynamic Type.
     public static let body = Font.system(.body, design: .rounded, weight: .regular)
 
+    #if canImport(UIKit)
+    /// `body` as a UIKit font, for a text view hosted in UIKit (the iOS Coach composer). Same rounded
+    /// face and text style, so it scales with Dynamic Type like `body`.
+    public static var bodyUIFont: UIFont {
+        let base = UIFont.preferredFont(forTextStyle: .body)
+        guard let descriptor = base.fontDescriptor.withDesign(.rounded) else { return base }
+        return UIFont(descriptor: descriptor, size: 0)
+    }
+    #endif
+
     /// Subhead 13. Scales with Dynamic Type.
     public static let subhead = Font.system(.subheadline, design: .rounded, weight: .regular)
 
