@@ -403,8 +403,9 @@ class AiCoach(
      * model doesn't invent numbers.
      */
     fun buildContext(days: List<DailyMetric>): String {
+        val today = todayLine(java.time.ZonedDateTime.now())
         if (days.isEmpty()) {
-            return "USER DATA: No wearable data is available yet (no synced days). " +
+            return "$today\n\n" + "USER DATA: No wearable data is available yet (no synced days). " +
                 "Do not invent specific numbers; give general guidance and encourage the user " +
                 "to sync their strap so future advice can reference their real metrics."
         }
@@ -414,6 +415,7 @@ class AiCoach(
         val last14 = days.takeLast(14)
 
         val sb = StringBuilder()
+        sb.append(today).append("\n\n")
         sb.append("USER DATA (most recent first; figures rounded; a dash means not recorded that day).\n\n")
 
         // --- Recent daily table (newest first for readability) ---
@@ -1191,6 +1193,22 @@ class AiCoach(
     }
 
     companion object {
+        /**
+         * The first line of the context: today's local date, weekday and time. Without it the model
+         * only had the dated rows and guessed the weekday and year from them, and got both wrong. It
+         * also says that a row dated today is unfinished, because the model read today's partial
+         * effort as a rest day. English and Gregorian whatever the phone's settings, like the rest of
+         * the context. Twin of Swift `AICoachEngine.todayLine`.
+         */
+        fun todayLine(now: java.time.ZonedDateTime): String {
+            val date = now.format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", java.util.Locale.US))
+            val time = now.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm", java.util.Locale.US))
+            // The UTC offset, not the zone id: Swift prints UTC as "GMT" where Kotlin prints "UTC".
+            val offset = now.format(java.time.format.DateTimeFormatter.ofPattern("xxx", java.util.Locale.US))
+            return "Today is $date, local time $time (UTC$offset). " +
+                "A row dated today is still in progress, so its effort, steps and energy are partial."
+        }
+
         private val JSON = "application/json; charset=utf-8".toMediaType()
 
         /**

@@ -1191,10 +1191,10 @@ final class AICoachEngine: ObservableObject {
     /// recent workouts. Kept well under ~1500 tokens. If there's no data, it says so.
     func buildContext() -> String {
         let days = repo.days // oldest → newest
-        var lines: [String] = ["USER BIOMETRIC SUMMARY (the user's own wearable data):"]
+        var lines: [String] = [Self.todayLine(), "", "USER BIOMETRIC SUMMARY (the user's own wearable data):"]
 
         guard !days.isEmpty else {
-            return """
+            return Self.todayLine() + "\n\n" + """
             USER BIOMETRIC SUMMARY:
             No wearable data is available yet. Acknowledge this and give general, encouraging guidance \
             while inviting the user to sync their device so future advice can reference real numbers.
@@ -1256,6 +1256,27 @@ final class AICoachEngine: ObservableObject {
     }
 
     // MARK: Formatting helpers
+
+    /// The first line of the context: today's local date, weekday and time. Without it the model only
+    /// had the dated rows and guessed the weekday and year from them, and got both wrong. It also says
+    /// that a row dated today is unfinished, because the model read today's partial effort as a rest day.
+    /// English and Gregorian whatever the phone's settings, like the rest of the context. Twin of
+    /// Kotlin `AiCoach.todayLine`.
+    nonisolated static func todayLine(now: Date = Date(), timeZone: TimeZone = .current) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.calendar = Calendar(identifier: .gregorian)
+        f.timeZone = timeZone
+        f.dateFormat = "EEEE d MMMM yyyy"
+        let date = f.string(from: now)
+        f.dateFormat = "HH:mm"
+        let time = f.string(from: now)
+        // The UTC offset, not the zone identifier: Swift prints UTC as "GMT" where Kotlin prints "UTC".
+        f.dateFormat = "xxx"
+        let offset = f.string(from: now)
+        return "Today is \(date), local time \(time) (UTC\(offset)). "
+            + "A row dated today is still in progress, so its effort, steps and energy are partial."
+    }
 
     /// `internal`, not private, so `AICoachSleepContextTests` can assert the emitted line directly.
     /// Swift's `buildContext()` takes no arguments (it reads the repo), unlike the Kotlin twin which is
